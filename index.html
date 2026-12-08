@@ -4,20 +4,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fichaje desde el móvil · Registro de jornada para pymes (art. 34.9 ET)</title>
+<title>Fichalisto · Registro de jornada para pymes (art. 34.9 ET)</title>
 <meta name="description" content="Registro de jornada para pequeñas empresas: los trabajadores fichan con el móvil (iPhone y Android), la empresa lo ve todo en su hoja de Google, con informes mensuales y exportación para la Inspección. Sin servidores propios.">
 <meta name="author" content="Mario">
 <link rel="canonical" href="https://marioti978.github.io/fichaje/">
 <link rel="icon" href="favicon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Fichaje desde el móvil · Registro de jornada para pymes">
-<meta property="og:description" content="Un botón para fichar, la hora la pone el servidor y el registro no se puede retocar. Informes mensuales y exportación para la Inspección de Trabajo.">
+<meta property="og:title" content="Fichalisto · Registro de jornada para pymes">
+<meta property="og:description" content="Un botón para fichar, la hora la pone el servidor y los retoques del registro se detectan. Informes mensuales y exportación para la Inspección de Trabajo.">
 <meta property="og:url" content="https://marioti978.github.io/fichaje/">
 <meta property="og:image" content="https://marioti978.github.io/fichaje/img/movil-dentro.png">
 <meta name="theme-color" content="#16324f">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Fichaje · Registro de jornada",
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Fichalisto",
  "applicationCategory":"BusinessApplication","operatingSystem":"iOS, Android, navegador web","inLanguage":"es",
  "description":"Registro de jornada desde el móvil para pequeñas empresas, según el artículo 34.9 del Estatuto de los Trabajadores.",
  "author":{"@type":"Person","name":"Mario"},"url":"https://marioti978.github.io/fichaje/"}
@@ -56,7 +56,7 @@
   .moviles { position:relative; height:520px; }
   .movil { position:absolute; width:250px; border-radius:34px; padding:10px; background:#111;
            box-shadow:0 30px 60px rgba(20,32,46,.25); }
-  .movil img { display:block; width:100%; border-radius:26px; }
+  .movil img { display:block; width:100%; height:auto; border-radius:26px; }
   .movil.a { left:4%; top:30px; transform:rotate(-4deg); }
   .movil.b { right:4%; top:0; transform:rotate(3deg); }
 
@@ -122,7 +122,7 @@
 <header class="barra">
   <div class="ancho">
     <img src="img/icono.png" alt="">
-    <b>Fichaje · Registro de jornada</b>
+    <b>Fichalisto · Registro de jornada</b>
     <nav>
       <a href="#como">Cómo funciona</a>
       <a href="#incluye">Qué incluye</a>
@@ -220,7 +220,7 @@
     <div class="funcs">
       <div class="func"><div class="ic">📱</div><h3>App en iPhone y Android</h3>
         <p>Se instala desde el enlace en unos segundos, con su icono y a pantalla completa. Sin App Store ni Google Play.</p></div>
-      <div class="func"><div class="ic">🔒</div><h3>Registro que no se puede retocar</h3>
+      <div class="func"><div class="ic">🔒</div><h3>Los retoques se detectan</h3>
         <p>Los fichajes solo se añaden. Cada uno va encadenado con el anterior: si alguien edita o borra una fila a mano, la comprobación del registro lo detecta.</p></div>
       <div class="func"><div class="ic">🕒</div><h3>Hora fiable</h3>
         <p>La hora la pone el servidor de Google, no el reloj del móvil. Una doble pulsación no cuenta dos veces.</p></div>
@@ -231,7 +231,7 @@
       <div class="func"><div class="ic">🏛️</div><h3>Listo para la Inspección</h3>
         <p>Exportación con formato del periodo que se pida y copias automáticas en Drive. Se conserva cuatro años o más.</p></div>
       <div class="func"><div class="ic">👤</div><h3>Datos mínimos</h3>
-        <p>Solo el nombre y la hora de cada entrada y salida. Sin ubicación ni fotos.</p></div>
+        <p>Nombre, DNI/NIE (o pasaporte) y la hora de cada entrada y salida. Sin fotos. La ubicación solo se guarda si la empresa tiene y activa esa función, y solo en el instante de fichar.</p></div>
       <div class="func"><div class="ic">🏢</div><h3>Los datos son de la empresa</h3>
         <p>Todo vive en la cuenta de Google de la propia empresa: la hoja, las copias y los correos. Sin servidores de terceros que mantener.</p></div>
       <div class="func"><div class="ic">👀</div><h3>El trabajador ve sus horas</h3>
@@ -266,7 +266,7 @@
     <details><summary>¿Y si un trabajador se olvida de fichar?</summary>
       <p>Nunca se le bloquea: puede seguir fichando. Desde su pantalla pulsa «¿Olvidaste fichar? Avisa a la empresa», elige entrada o salida, el día y la hora, y lo envía. La empresa recibe un correo y lo aprueba o rechaza con un toque. Si lo aprueba, se añade como corrección con su motivo, quién la pidió y quién la aprobó, sin borrar nada. El administrador también puede corregir directamente desde la hoja.</p></details>
     <details><summary>¿Se guarda la ubicación del trabajador?</summary>
-      <p>No. Solo el nombre y la hora de cada entrada y salida.</p></details>
+      <p>Por defecto, no. Es una función opcional: si la empresa la activa, se guarda la posición del móvil solo en el instante de fichar, nunca un seguimiento, y se informa al trabajador.</p></details>
     <details><summary>¿Dónde están los datos?</summary>
       <p>En la cuenta de Google de la propia empresa (Hojas de cálculo y Drive). La empresa es la dueña de sus datos y puede consultarlos o descargarlos cuando quiera.</p></details>
     <details><summary>¿Qué pasa si un trabajador pierde el móvil o comparte su enlace?</summary>
