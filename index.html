@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fichalisto · Registro de jornada para pymes (art. 34.9 ET)</title>
-<meta name="description" content="Registro de jornada para pequeñas empresas: los trabajadores fichan con el móvil (iPhone y Android), la empresa lo ve todo en su hoja de Google, con informes mensuales y exportación para la Inspección. Sin servidores propios.">
+<meta name="description" content="Registro de jornada para pequeñas empresas: los trabajadores fichan con el móvil, la empresa lo ve en su hoja de Google y en un panel web. Prueba las demostraciones, sin registrarte.">
 <meta name="author" content="Mario">
 <link rel="canonical" href="https://marioti978.github.io/fichaje/">
 <link rel="icon" href="favicon.png">
@@ -60,6 +60,16 @@
   .movil.a { left:4%; top:30px; transform:rotate(-4deg); }
   .movil.b { right:4%; top:0; transform:rotate(3deg); }
 
+  .demos { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .demo { background:var(--carta); border:1px solid var(--linea); border-radius:18px; padding:26px; display:flex; flex-direction:column; gap:10px; }
+  .demo h3 { margin:0; font-size:1.25rem; }
+  .demo p { margin:0; color:var(--suave); font-size:1rem; }
+  .demo .boton { align-self:flex-start; margin-top:auto; }
+  .demo p + .boton { margin-top:14px; }
+  .demo .nota-d { font-size:.86rem; }
+  .resumen { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 30px; font-weight:600; }
+  .resumen span.f { color:var(--suave); font-weight:400; }
+
   section { padding:72px 0; }
   section.gris { background:var(--fondo); }
   h2 { font-size:clamp(1.6rem,3vw,2.2rem); line-height:1.2; margin:0 0 12px; letter-spacing:-.01em; }
@@ -111,7 +121,7 @@
     .portada .ancho, .ley { grid-template-columns:1fr; }
     .moviles { height:430px; max-width:420px; margin:0 auto; width:100%; }
     .movil { width:200px; }
-    .pasos, .funcs, .trio { grid-template-columns:1fr; }
+    .pasos, .funcs, .trio, .demos { grid-template-columns:1fr; }
     header.barra nav a:not(.boton) { display:none; }
     section { padding:52px 0; }
   }
@@ -125,9 +135,8 @@
     <b>Fichalisto · Registro de jornada</b>
     <nav>
       <a href="#como">Cómo funciona</a>
-      <a href="#panel">Panel</a>
+      <a href="#probar">Probar</a>
       <a href="#incluye">Qué incluye</a>
-      <a href="#ley">La ley</a>
       <a href="#preguntas">Preguntas</a>
       <a class="boton" href="#contacto">Contactar</a>
     </nav>
@@ -141,10 +150,10 @@
       <span class="etiqueta">Para pequeñas empresas</span>
       <h1>El registro de jornada, desde el móvil y con un solo botón</h1>
       <p class="intro">Cada trabajador ficha la entrada y la salida desde su iPhone o Android. La empresa lo ve
-        todo en su propia hoja de Google, con informes mensuales listos y exportación para la Inspección de Trabajo.</p>
+        todo en su hoja de Google y en un panel web, con informes mensuales y exportación para la Inspección de Trabajo.</p>
       <div class="acciones">
-        <a class="boton" href="#contacto">Quiero verlo en mi empresa</a>
-        <a class="boton claro" href="#como">Cómo funciona</a>
+        <a class="boton" href="demo-trabajador/">Pruébalo como trabajador</a>
+        <a class="boton claro" href="panel-demo/">Pruébalo como empresa</a>
       </div>
     </div>
     <div class="moviles" aria-label="Pantallas de ejemplo">
@@ -157,77 +166,41 @@
 <section id="como">
   <div class="ancho">
     <h2>Cómo funciona</h2>
-    <p class="sub">Sin instalar nada de tiendas, sin contraseñas para el trabajador y sin servidores que mantener.</p>
+    <p class="sub">Sin tiendas de aplicaciones, sin contraseñas para el trabajador y sin servidores que mantener.</p>
     <div class="pasos">
       <div class="paso">
-        <h3>Cada trabajador recibe su enlace</h3>
-        <p>Un enlace personal por WhatsApp. Lo abre, lo deja como app en la pantalla de inicio (iPhone y Android)
-          y ya está: no hay usuarios ni contraseñas que recordar.</p>
+        <h3>El trabajador recibe su enlace</h3>
+        <p>Un enlace personal por WhatsApp. Lo abre, lo deja como app en la pantalla de inicio y ya está.</p>
       </div>
       <div class="paso">
         <h3>Ficha con un botón</h3>
-        <p>Siempre sale el botón que toca, Entrada o Salida, así que no se puede fichar al revés. La hora la pone el
-          servidor, no el móvil, y al momento ve la confirmación ✅ y sus horas del mes.</p>
+        <p>Siempre sale el botón que toca, Entrada o Salida. La hora la pone el servidor, no el móvil.</p>
       </div>
       <div class="paso">
-        <h3>La empresa lo tiene todo en su hoja</h3>
-        <p>Los fichajes llegan a una hoja de cálculo de Google de la propia empresa. Desde su menú se dan altas y
-          bajas y se sacan los informes. Si alguien olvida fichar, lo avisa desde su móvil y la empresa lo aprueba con un toque.</p>
+        <h3>La empresa lo ve y lo gestiona</h3>
+        <p>En su hoja de Google y en el panel web. Si alguien olvida fichar, avisa desde el móvil y la empresa lo aprueba con un toque.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="gris">
+<section id="probar" class="gris">
   <div class="ancho">
-    <h2>Lo que ve la empresa</h2>
-    <p class="sub">Una consulta clara, lo último arriba y con filtros. Datos de ejemplo:</p>
-    <div class="hoja" role="region" aria-label="Ejemplo de la hoja de fichajes" tabindex="0">
-      <table>
-        <thead><tr><th>N.º</th><th>Trabajador</th><th>Tipo</th><th>Fecha y hora</th><th>Origen</th><th>Motivo</th></tr></thead>
-        <tbody>
-          <tr><td>128</td><td>Laura Martín</td><td>entrada</td><td>04/12/2026 08:02</td><td>móvil</td><td></td></tr>
-          <tr><td>127</td><td>Pedro Sánchez Gil</td><td>entrada</td><td>04/12/2026 07:56</td><td>móvil</td><td></td></tr>
-          <tr class="corr"><td>126</td><td>Pedro Sánchez Gil</td><td>salida</td><td>03/12/2026 17:00</td><td>corrección</td><td>Olvidé fichar · aviso n.º 3 del trabajador, aprobado</td></tr>
-          <tr><td>125</td><td>Laura Martín</td><td>salida</td><td>03/12/2026 17:02</td><td>móvil</td><td></td></tr>
-          <tr><td>124</td><td>Laura Martín</td><td>entrada</td><td>03/12/2026 15:00</td><td>móvil</td><td></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="pie-hoja">Las correcciones no borran nada: se añaden como una fila nueva con su motivo y quién la hizo.</p>
-  </div>
-</section>
-
-<section id="panel">
-  <div class="ancho">
-    <h2>El panel web de la empresa</h2>
-    <p class="sub">Además de la hoja, la empresa tiene un panel para consultarlo todo desde el ordenador o el móvil, sin abrir la hoja.
-      Se abre con un enlace privado de la empresa, que puede instalar como app y proteger con contraseña.</p>
-    <div class="funcs">
-      <div class="func"><div class="ic">👥</div><h3>Quién está trabajando ahora</h3>
-        <p>Una pantalla de inicio con quién está dentro, los fichajes por revisar y las horas de hoy, de la semana y del mes.</p></div>
-      <div class="func"><div class="ic">🗓️</div><h3>Horas de cada persona</h3>
-        <p>El detalle de cada día, las horas por semana y por mes, y el registro completo con filtros. Todo se descarga para Excel o se imprime.</p></div>
-      <div class="func"><div class="ic">✅</div><h3>Olvidos y correcciones</h3>
-        <p>Aprueba o rechaza los avisos de olvido y corrige un fichaje con su motivo. Nada se borra: queda quién lo hizo y cuándo.</p></div>
-    </div>
-    <p style="margin:34px 0 0"><a class="boton" href="panel-demo/">Probar el panel de demostración</a></p>
-    <p class="pie-hoja">Es una empresa inventada con 10 trabajadores. Puedes mirarlo todo; lo que escribiría algo no se guarda.</p>
-  </div>
-</section>
-
-<section id="olvidos" class="gris">
-  <div class="ancho">
-    <h2>¿Alguien olvidó fichar? Lo avisa desde el móvil y la empresa lo aprueba</h2>
-    <p class="sub">Sin llamadas ni mensajes sueltos por WhatsApp. El trabajador no puede apuntar nada por su cuenta:
-      solo avisa. Hasta que la empresa lo aprueba, el registro no cambia. Datos de ejemplo:</p>
-    <div class="trio">
-      <figure><div class="marco"><img src="img/movil-olvido.png" alt="Formulario Avisar de un olvido: elige Entrada o Salida, el día, la hora y un motivo opcional" width="390" height="760" loading="lazy"></div>
-        <figcaption><b>1. El trabajador avisa</b>Desde su misma pantalla: entrada o salida, día y hora. Solo del mes actual y del anterior.</figcaption></figure>
-      <figure><div class="marco"><img src="img/aviso-revisar.png" alt="Página de revisión del aviso con los fichajes de ese día y los botones Rechazar y Aprobar" width="390" height="760" loading="lazy"></div>
-        <figcaption><b>2. A la empresa le llega un correo</b>Con un enlace para revisarlo junto a la jornada de ese día. Aprueba o rechaza con un toque.</figcaption></figure>
-      <figure><div class="marco"><img src="img/movil-avisado.png" alt="Pantalla del trabajador con el aviso enviado y pendiente de la empresa" width="390" height="760" loading="lazy"></div>
-        <figcaption><b>3. Queda constancia de todo</b>Si se aprueba, se añade como corrección con quién la pidió y quién la aprobó. El trabajador ve si está pendiente, aprobado o rechazado.</figcaption></figure>
+    <h2>Pruébalo tú mismo</h2>
+    <p class="sub">Dos demostraciones con una empresa inventada. No hace falta registrarse y no se guarda nada: al recargar, todo vuelve a empezar.</p>
+    <div class="demos">
+      <div class="demo">
+        <h3>📱 Como trabajador</h3>
+        <p>La pantalla real que ve cada trabajador: pulsa Entrada y luego Salida, mira tus horas del mes y prueba «¿Olvidaste fichar? Avisa a la empresa».</p>
+        <a class="boton" href="demo-trabajador/">Abrir la pantalla de fichar</a>
+        <p class="nota-d">Mejor desde el móvil.</p>
+      </div>
+      <div class="demo">
+        <h3>🖥️ Como empresa</h3>
+        <p>El panel con 10 trabajadores y un mes completo: quién está dentro, horas por persona, registro con filtros, avisos de olvido y la comprobación de que nadie ha tocado los datos.</p>
+        <a class="boton" href="panel-demo/">Abrir el panel</a>
+        <p class="nota-d">Puedes mirarlo todo; lo que escribiría algo no se guarda.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -238,42 +211,27 @@
     <p class="sub">Lo que pide la ley, sin complicaciones para el trabajador ni para la empresa.</p>
     <div class="funcs">
       <div class="func"><div class="ic">📱</div><h3>App en iPhone y Android</h3>
-        <p>Se instala desde el enlace en unos segundos, con su icono y a pantalla completa. Sin App Store ni Google Play.</p></div>
+        <p>Se instala desde el enlace en unos segundos, con su icono. Sin App Store ni Google Play.</p></div>
       <div class="func"><div class="ic">🔒</div><h3>Los retoques se detectan</h3>
-        <p>Los fichajes solo se añaden. Cada uno va encadenado con el anterior: si alguien edita o borra una fila a mano, la comprobación del registro lo detecta.</p></div>
-      <div class="func"><div class="ic">🕒</div><h3>Hora fiable</h3>
-        <p>La hora la pone el servidor de Google, no el reloj del móvil. Una doble pulsación no cuenta dos veces.</p></div>
-      <div class="func"><div class="ic">✉️</div><h3>Olvidos resueltos sin llamadas</h3>
-        <p>El trabajador avisa desde el móvil y la empresa lo aprueba desde el correo. Además, cada noche, un aviso de quién sigue dentro.</p></div>
+        <p>Los fichajes solo se añaden y cada uno va encadenado con el anterior: si alguien edita o borra una fila a mano, la comprobación lo detecta.</p></div>
+      <div class="func"><div class="ic">✉️</div><h3>Olvidos sin llamadas</h3>
+        <p>El trabajador avisa desde el móvil y la empresa lo aprueba. Cada noche, un aviso de quién sigue dentro.</p></div>
       <div class="func"><div class="ic">📄</div><h3>Informes mensuales</h3>
-        <p>Por trabajador: días, tramos, total del mes y horas por semana, en la hoja y en PDF para entregar o firmar.</p></div>
-      <div class="func"><div class="ic">🏛️</div><h3>Listo para la Inspección</h3>
-        <p>Exportación con formato del periodo que se pida y copias automáticas en Drive. Se conserva cuatro años o más.</p></div>
+        <p>Por trabajador, en la hoja y en PDF, y exportación para la Inspección con copias automáticas en Drive.</p></div>
       <div class="func"><div class="ic">👤</div><h3>Datos mínimos</h3>
-        <p>Nombre, DNI/NIE (o pasaporte) y la hora de cada entrada y salida. Sin fotos. La ubicación solo se guarda si la empresa tiene y activa esa función, y solo en el instante de fichar.</p></div>
+        <p>Nombre, DNI/NIE (o pasaporte) y la hora de cada entrada y salida. Sin fotos. La ubicación, solo si la empresa la activa.</p></div>
       <div class="func"><div class="ic">🏢</div><h3>Los datos son de la empresa</h3>
-        <p>Todo vive en la cuenta de Google de la propia empresa: la hoja, las copias y los correos. Sin servidores de terceros que mantener.</p></div>
-      <div class="func"><div class="ic">👀</div><h3>El trabajador ve sus horas</h3>
-        <p>En su pantalla tiene sus fichajes y su total del mes actual y del anterior, siempre al día.</p></div>
+        <p>Todo vive en la cuenta de Google de la propia empresa: la hoja, las copias y los correos.</p></div>
     </div>
   </div>
 </section>
 
 <section id="ley" class="gris">
-  <div class="ancho ley">
-    <div>
-      <h2>Pensado para el artículo 34.9 del Estatuto de los Trabajadores</h2>
-      <p class="sub" style="margin-bottom:18px">Desde 2019 todas las empresas deben registrar cada día la hora de inicio y de fin de la jornada de cada trabajador.</p>
-      <p class="nota">Esta página explica cómo está diseñado el programa. No es asesoramiento legal: cada empresa debe
-        revisar con su gestoría o asesor laboral cómo encaja en su caso (convenio, turnos, teletrabajo…).</p>
-    </div>
-    <ul>
-      <li><b>Registro diario</b> de la hora de inicio y fin de la jornada de cada persona.</li>
-      <li><b>Conservación durante cuatro años</b>, con copias automáticas.</li>
-      <li><b>A disposición</b> de los trabajadores, sus representantes y la Inspección de Trabajo: exportación lista en minutos.</li>
-      <li><b>Fiabilidad:</b> hora del servidor, filas que solo se añaden y correcciones con motivo y autor.</li>
-      <li><b>Información al trabajador:</b> aviso de qué se guarda y para qué, y consulta de sus propios fichajes.</li>
-    </ul>
+  <div class="ancho">
+    <h2>Pensado para el artículo 34.9 del Estatuto de los Trabajadores</h2>
+    <p class="sub" style="margin-bottom:18px">Desde 2019 todas las empresas deben registrar cada día la hora de inicio y de fin de la jornada de cada trabajador y conservarlo cuatro años, a disposición de los trabajadores y de la Inspección.</p>
+    <p class="nota">Esta página explica cómo está diseñado el programa. No es asesoramiento legal: cada empresa debe
+      revisar con su gestoría o asesor laboral cómo encaja en su caso (convenio, turnos, teletrabajo…).</p>
   </div>
 </section>
 
@@ -281,13 +239,13 @@
   <div class="ancho" style="max-width:820px">
     <h2>Preguntas frecuentes</h2>
     <details><summary>¿Los trabajadores tienen que descargar algo de una tienda?</summary>
-      <p>No. Abren su enlace y lo añaden a la pantalla de inicio. Queda como una app más, con su icono, tanto en iPhone como en Android. La propia página les guía paso a paso.</p></details>
+      <p>No. Abren su enlace y lo añaden a la pantalla de inicio. Queda como una app más, con su icono, tanto en iPhone como en Android.</p></details>
     <details><summary>¿Y si un trabajador se olvida de fichar?</summary>
-      <p>Nunca se le bloquea: puede seguir fichando. Desde su pantalla pulsa «¿Olvidaste fichar? Avisa a la empresa», elige entrada o salida, el día y la hora, y lo envía. La empresa recibe un correo y lo aprueba o rechaza con un toque. Si lo aprueba, se añade como corrección con su motivo, quién la pidió y quién la aprobó, sin borrar nada. El administrador también puede corregir directamente desde la hoja.</p></details>
+      <p>Nunca se le bloquea. Desde su pantalla pulsa «¿Olvidaste fichar? Avisa a la empresa», elige entrada o salida, el día y la hora, y lo envía. La empresa lo aprueba o rechaza con un toque; si lo aprueba, se añade como corrección con su motivo y quién la pidió y aprobó, sin borrar nada.</p></details>
+    <details><summary>¿Cómo consulta la empresa los fichajes?</summary>
+      <p>En su hoja de Google y, si lo prefiere, en el panel web: un enlace privado que se abre en el ordenador o en el móvil, con las horas de cada persona, los avisos de olvido y las correcciones. Se puede instalar como app y proteger con contraseña. <a href="panel-demo/">Pruébalo con datos de ejemplo.</a></p></details>
     <details><summary>¿Se guarda la ubicación del trabajador?</summary>
       <p>Por defecto, no. Es una función opcional: si la empresa la activa, se guarda la posición del móvil solo en el instante de fichar, nunca un seguimiento, y se informa al trabajador.</p></details>
-    <details><summary>¿Cómo consulta la empresa los fichajes?</summary>
-      <p>Desde su hoja de Google y, si lo prefiere, desde el panel web: un enlace privado de la empresa que se abre en el ordenador o en el móvil, con las horas de cada persona, los avisos de olvido y las correcciones. Se puede instalar como app y protegerlo con contraseña. <a href="panel-demo/">Pruébalo con datos de ejemplo.</a></p></details>
     <details><summary>¿Dónde están los datos?</summary>
       <p>En la cuenta de Google de la propia empresa (Hojas de cálculo y Drive). La empresa es la dueña de sus datos y puede consultarlos o descargarlos cuando quiera.</p></details>
     <details><summary>¿Qué pasa si un trabajador pierde el móvil o comparte su enlace?</summary>
@@ -300,7 +258,7 @@
 <section id="contacto" class="contacto">
   <div class="ancho">
     <h2>¿Lo quieres en tu empresa?</h2>
-    <p>Escríbeme y te enseño una demostración con datos de ejemplo, sin compromiso.</p>
+    <p>Escríbeme y lo vemos juntos, sin compromiso.</p>
     <a class="boton" href="mailto:marioti0978@gmail.com?subject=Fichaje%20-%20registro%20de%20jornada">Escribir a marioti0978@gmail.com</a>
   </div>
 </section>
@@ -309,7 +267,7 @@
 <footer>
   <div class="ancho">
     © 2026 Mario. Todos los derechos reservados. El programa y esta página no se pueden copiar, modificar,
-    distribuir ni usar sin autorización escrita del autor. Las pantallas y la tabla muestran datos inventados.
+    distribuir ni usar sin autorización escrita del autor. Las demostraciones usan una empresa y unos datos inventados.
   </div>
 </footer>
 </body>
