@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<!-- © 2026 Mario. Todos los derechos reservados. Programa bajo licencia: prohibida su copia, modificación, distribución o uso fuera de la instalación autorizada. -->
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fichalisto · demo para probar</title>
+<meta charset="utf-8">
+<style>
+  :root { --fondo:#f6f7f9; --carta:#fff; --texto:#1c1f24; --suave:#5d6673; --linea:#e3e6ea;
+          --verde:#1f8a4c; --rojo:#c0392b; --aviso:#9a6700; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo:#15171a; --carta:#1f2226; --texto:#eceff2; --suave:#9aa3ad; --linea:#32363c;
+            --verde:#2ea866; --rojo:#e05a4b; --aviso:#e0a526; }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:16px 16px 40px; }
+  h1 { font-size:1.35rem; margin:0; }
+  .empresa { color:var(--suave); font-size:.9rem; margin-bottom:14px; }
+  .estado { background:var(--carta); border:1px solid var(--linea); border-radius:14px; padding:14px 16px;
+            margin-bottom:14px; font-weight:600; }
+  button { font:inherit; cursor:pointer; touch-action:manipulation; }
+  .fichar { width:100%; border:0; border-radius:16px; color:#fff; font-weight:700; display:block; }
+  #entrada { background:var(--verde); } #salida { background:var(--rojo); }
+  /* el botón que toca ahora es enorme; el otro queda pequeño pero siempre disponible (nunca se bloquea) */
+  .principal { padding:34px 8px; font-size:1.6rem; margin-bottom:10px; }
+  .secundario { padding:11px 8px; font-size:1rem; background:transparent !important; border:2px solid; }
+  #entrada.secundario { color:var(--verde); } #salida.secundario { color:var(--rojo); }
+  button:disabled { opacity:.5; cursor:wait; }
+  :focus-visible { outline:3px solid var(--texto); outline-offset:2px; }
+  .pausa { border-left:5px solid var(--aviso); }
+  #msg { white-space:pre-line; margin:14px 0; padding:12px 14px; border-radius:14px; display:none;
+         background:var(--carta); border:2px solid var(--verde); font-weight:600; }
+  #msg.error { border-color:var(--rojo); }
+  #msg.espera { border-color:var(--linea); font-weight:400; }
+  .meses { display:flex; gap:8px; margin:22px 0 8px; }
+  .meses button { flex:1; padding:9px; border-radius:10px; border:1px solid var(--linea);
+                  background:var(--carta); color:var(--texto); font-size:.95rem; }
+  .meses button.activo { border-color:var(--texto); font-weight:700; }
+  table { width:100%; border-collapse:collapse; background:var(--carta); border-radius:12px; overflow:hidden; }
+  td { padding:8px 12px; border-bottom:1px solid var(--linea); font-variant-numeric:tabular-nums; font-size:.95rem; }
+  td.aviso { color:var(--aviso); }
+  .total { font-weight:700; margin-top:10px; }
+  /* aviso de olvido: discreto; solo se abre si hace falta */
+  .enlace { background:none; border:0; color:var(--suave); text-decoration:underline; padding:14px 0 4px; font-size:.95rem; }
+  #olvido { background:var(--carta); border:1px solid var(--linea); border-radius:14px; padding:14px 16px; margin-top:8px; }
+  #olvido h2 { font-size:1.05rem; margin:0 0 4px; }
+  #olvido p { color:var(--suave); font-size:.9rem; margin:0 0 12px; }
+  #olvido label { display:block; font-size:.9rem; color:var(--suave); margin:10px 0 4px; }
+  #olvido input { font:inherit; width:100%; padding:9px 10px; border-radius:10px; border:1px solid var(--linea);
+                  background:var(--fondo); color:var(--texto); }
+  .tipos { display:flex; gap:8px; }
+  .tipos button { flex:1; padding:10px; border-radius:10px; border:2px solid var(--linea); background:var(--fondo);
+                  color:var(--texto); font-weight:600; }
+  .tipos button.elegido { border-color:var(--texto); }
+  .acciones { display:flex; gap:8px; margin-top:14px; }
+  .acciones button { flex:1; padding:11px; border-radius:10px; font-weight:700; }
+  #enviarOlvido { background:var(--verde); color:#fff; border:0; }
+  #cancelarOlvido { background:transparent; color:var(--texto); border:1px solid var(--linea); font-weight:400; }
+  #geoNota { font-size:.82rem; color:var(--suave); margin:10px 0 0; }
+  /* información obligatoria antes de guardar la ubicación: arriba, hasta que se pulse «Entendido» (no bloquea fichar) */
+  #infoUbic { background:var(--carta); border:2px solid var(--aviso); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  #infoUbic h2 { font-size:1.05rem; margin:0 0 6px; }
+  #infoUbic p { white-space:pre-line; font-size:.9rem; margin:0 0 10px; }
+  #infoUbic small { display:block; color:var(--suave); font-size:.8rem; margin-top:8px; }
+  #entendido { width:100%; padding:11px; border-radius:10px; border:0; background:var(--aviso); color:#fff; font-weight:700; }
+  #avisos { margin-top:14px; font-size:.92rem; }
+  #avisos div { padding:8px 12px; border-radius:10px; background:var(--carta); border:1px solid var(--linea); margin-bottom:6px; }
+  #avisos .pendiente { color:var(--aviso); }
+  #avisos .aprobado { color:var(--verde); }
+  #avisos .rechazado { color:var(--rojo); }
+</style>
+</head>
+<body data-clave="demo">
+<main>
+  <h1 id="nombre">Cargando…</h1>
+  <div class="empresa" id="empresa"></div>
+  <div id="contenido" style="display:none">
+    <section id="infoUbic" hidden aria-labelledby="infoUbicTit">
+      <h2 id="infoUbicTit">📍 Antes de fichar: tu ubicación</h2>
+      <p id="infoUbicTexto"></p>
+      <button type="button" id="entendido">Entendido</button>
+      <small>Pulsarlo deja constancia de que lo has leído. No es un permiso: el permiso lo da tu móvil, y fichas igual sin él.</small>
+    </section>
+    <div class="estado" id="estado" role="status"></div>
+    <div id="botones"></div>
+    <p id="geoNota" hidden>📍 Al fichar se guarda dónde está tu móvil en ese instante, y solo en ese instante. Si no das permiso, fichas igual.</p>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <div class="meses">
+      <button id="mesActual">Este mes</button>
+      <button id="mesAnterior">Mes anterior</button>
+    </div>
+    <table id="tabla" aria-label="Tus fichajes del mes"></table>
+    <div class="total" id="total"></div>
+    <div id="avisos"></div>
+    <button class="enlace" id="abrirOlvido" hidden>¿Olvidaste fichar? Avisa a la empresa</button>
+    <form id="olvido" hidden>
+      <h2>Avisar de un olvido</h2>
+      <p>La empresa lo revisará. Cuando lo apruebe, saldrá en tus fichajes.</p>
+      <label id="queOlvido">¿Qué olvidaste fichar?</label>
+      <div class="tipos" role="group" aria-labelledby="queOlvido"><button type="button" data-tipo="entrada">🟢 Entrada</button><button type="button" data-tipo="salida">🔴 Salida</button></div>
+      <label for="olvidoDia">Día</label><input type="date" id="olvidoDia" required>
+      <label for="olvidoHora">Hora</label><input type="time" id="olvidoHora" required>
+      <label for="olvidoMotivo">Motivo (opcional)</label><input type="text" id="olvidoMotivo" maxlength="200" placeholder="Olvidé fichar">
+      <div class="acciones"><button type="button" id="cancelarOlvido">Cancelar</button><button type="submit" id="enviarOlvido">Enviar a la empresa</button></div>
+    </form>
+  </div>
+</main>
+
+<script>
+// DEMO: sustituye al servidor. Todo ocurre en esta pestaña; al recargar se pierde. Datos inventados.
+(function () {
+  const p2 = n => String(n).padStart(2, '0'), hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const dm = d => p2(d.getDate()) + '/' + p2(d.getMonth() + 1), iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  const mes = d => iso(d).slice(0, 7), horas = min => Math.floor(min / 60) + ':' + p2(min % 60);
+  const hoy = new Date(), ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15);
+  const dias = {}, avisos = [];                       // 'AAAA-MM-DD' → [[minutoEntrada, minutoSalida|null], …]
+  let abierta = null;                                 // Date de la entrada sin salida
+  for (let i = 1, puestos = 0; puestos < 3 && i < 9; i++) {   // tres días trabajados antes de hoy
+    const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - i);
+    if (d.getDay() === 0 || d.getDay() === 6) continue;
+    dias[iso(d)] = puestos === 1 ? [[7 * 60 + 55, 13 * 60 + 58], [15 * 60, 17 * 60 + 2]] : [[7 * 60 + 58 + puestos, 15 * 60 + 3]];
+    puestos++;
+  }
+  for (const n of [3, 4, 5, 6, 7, 10, 11, 12]) {        // algo en el mes anterior
+    const d = new Date(ant.getFullYear(), ant.getMonth(), n);
+    if (d.getDay() !== 0 && d.getDay() !== 6) dias[iso(d)] = [[8 * 60 + (n % 4), 16 * 60 + n % 7]];
+  }
+  const min = t => p2(Math.floor(t / 60)) + ':' + p2(t % 60);
+  function pagina(m) {
+    m = m || mes(hoy);
+    const lista = Object.keys(dias).filter(k => k.slice(0, 7) === m).sort();
+    let total = 0;
+    const filas = lista.map(k => {
+      const enCurso = x => x[1] === null && abierta && iso(abierta) === k;
+      dias[k].forEach(x => { if (x[1] !== null) total += x[1] - x[0]; });
+      return {fecha: k.slice(8) + '/' + k.slice(5, 7), sinSalida: dias[k].some(x => x[1] === null && !enCurso(x)),
+              tramos: dias[k].map(x => min(x[0]) + '–' + (x[1] !== null ? min(x[1]) : enCurso(x) ? 'ahora' : '¿?')).join(', ')};
+    });
+    return {ok: true, nombre: 'Laura Martín', empresa: 'Talleres Ejemplo S.L.', mes: m, mesActual: mes(hoy), mesAnterior: mes(ant),
+            dentro: !!abierta, desde: abierta ? dm(abierta) + ' ' + hm(abierta) : '', olvido: false, desdeDia: '', dias: filas,
+            total: horas(total), avisosActivos: true, hoy: iso(hoy), desdeAviso: mes(ant) + '-01', pausa: false,
+            avisos: avisos.slice().reverse()};
+  }
+  const servidor = {
+    datosPagina: (clave, m) => pagina(m),
+    fichar: (clave, tipo) => {
+      const a = new Date(), k = iso(a), t = a.getHours() * 60 + a.getMinutes();
+      let texto = '✅ ' + (tipo === 'entrada' ? 'Entrada' : 'Salida') + ' registrada: ' + dm(a) + '/' + a.getFullYear() + ' ' + hm(a);
+      if (tipo === 'entrada') { (dias[k] = dias[k] || []).push([t, null]); abierta = a; }
+      else if (abierta) {
+        const tramo = dias[iso(abierta)].find(x => x[1] === null);
+        tramo[1] = Math.max(t, tramo[0]);
+        texto += '\nTramo: ' + horas(tramo[1] - tramo[0]) + ' h';
+        abierta = null;
+      }
+      return {ok: true, texto: texto + '\n(Esto es una demo: no se ha guardado en ningún sitio.)', datos: pagina()};
+    },
+    avisarOlvido: (clave, tipo, fecha, hora) => {
+      const que = (tipo === 'entrada' ? 'Entrada' : 'Salida') + ' del ' + fecha.slice(8) + '/' + fecha.slice(5, 7) + ' a las ' + hora;
+      avisos.push({texto: que, estado: 'pendiente'});
+      return {ok: true, datos: pagina(), texto: '✅ Aviso enviado: ' + que.toLowerCase() +
+        '. Cuando la empresa lo apruebe, saldrá en tus fichajes.\n(En la demo no se envía ningún correo.)'};
+    },
+  };
+  function llamar(ok) {
+    const o = {withSuccessHandler: f => llamar(f), withFailureHandler: () => o};
+    for (const n of Object.keys(servidor)) o[n] = (...args) => { setTimeout(() => ok && ok(servidor[n](...args)), 450); };
+    return o;
+  }
+  window.google = {script: {run: llamar(null)}};
+  window.DEMO_INICIAL = pagina();
+})();
+</script>
+<script>
+  const CLAVE = document.body.dataset.clave;
+  const INICIAL = window.DEMO_INICIAL;
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const nombreMes = m => MESES[+m.slice(5, 7) - 1] + ' de ' + m.slice(0, 4);
+  let datos = null;
+  const $ = id => document.getElementById(id);
+
+  function mensaje(texto, clase) {
+    $('msg').textContent = texto;
+    $('msg').className = clase || '';
+    $('msg').style.display = 'block';
+    $('msg').scrollIntoView({block: 'nearest', behavior: 'smooth'});  // que se vea también al enviar un aviso desde abajo
+  }
+
+  function boton(tipo, principal) {
+    const b = document.createElement('button');
+    b.id = tipo;
+    b.className = 'fichar ' + (principal ? 'principal' : 'secundario');
+    b.textContent = tipo === 'entrada' ? '🟢 Entrada' : '🔴 Salida';
+    b.onclick = () => fichar(tipo);
+    return b;
+  }
+
+  function pintar(d) {
+    if (!d || !d.ok) { $('nombre').textContent = d ? d.texto : 'No se ha podido cargar. Recarga la página.'; return; }
+    datos = d;
+    $('nombre').textContent = d.nombre;
+    $('empresa').textContent = d.empresa;
+    $('estado').textContent = d.pausa ? '⏸ El fichaje está en pausa. Avisa a tu empresa. Aquí sigues viendo tus fichajes.'
+      : d.dentro ? '🟢 Estás DENTRO desde el ' + d.desde
+      : d.olvido ? '⚪ Estás FUERA · tu entrada del ' + d.desde + ' no tiene salida: díselo a la empresa' : '⚪ Estás FUERA';
+    $('estado').classList.toggle('pausa', !!d.pausa);
+    // un solo botón: el que toca ahora (así no se puede fichar al revés por error). En pausa, ninguno.
+    if (d.pausa) $('botones').replaceChildren(); else $('botones').replaceChildren(boton(d.dentro ? 'salida' : 'entrada', true));
+    pintarLugares(d);
+    $('mesActual').className = d.mes === d.mesActual ? 'activo' : '';
+    $('mesAnterior').className = d.mes === d.mesAnterior ? 'activo' : '';
+    const tabla = $('tabla');
+    tabla.textContent = '';
+    for (const x of d.dias.slice().reverse()) {  // lo más reciente arriba
+      const tr = tabla.insertRow();
+      tr.insertCell().textContent = x.fecha;
+      const c = tr.insertCell();
+      c.textContent = x.tramos + (x.sinSalida ? '  ⚠️ sin salida' : '');
+      if (x.sinSalida) c.className = 'aviso';
+    }
+    if (!d.dias.length) tabla.insertRow().insertCell().textContent = 'Sin fichajes en ' + nombreMes(d.mes) + '.';
+    $('total').textContent = 'Total de ' + nombreMes(d.mes) + ': ' + d.total + ' h';
+    pintarAvisos(d);
+    $('contenido').style.display = 'block';
+  }
+
+  // ─── ubicación al fichar (solo si la empresa la ha activado): el trabajador no elige ni escribe nada ───
+  function pintarLugares(d) {
+    $('geoNota').hidden = !d.geo || !!d.pausa;
+    $('infoUbic').hidden = !d.infoUbicacion;
+    if (d.infoUbicacion) $('infoUbicTexto').textContent = d.infoUbicacion;
+  }
+  $('entendido').onclick = () => {
+    $('entendido').disabled = true;
+    google.script.run
+      .withSuccessHandler(r => { $('entendido').disabled = false; if (r && r.ok) { $('infoUbic').hidden = true; if (datos) delete datos.infoUbicacion; alDia(); } })
+      .withFailureHandler(() => { $('entendido').disabled = false; mensaje('❌ No se ha podido guardar. Vuelve a pulsar «Entendido».', 'error'); })
+      .leidoUbicacion(CLAVE);
+  };
+  /** Posición del móvil en este instante (una sola lectura, al pulsar; nunca seguimiento). Siempre contesta, también
+   *  sin permiso o sin señal. Para no esperar al GPS se piden a la vez la posición precisa y la rápida (wifi y antenas):
+   *  vale la primera que tenga un error de 100 m o menos; si a los 3 s ninguna lo tiene, la mejor que haya; a los 7 s,
+   *  «sin ubicación». Antes se esperaba al GPS hasta 9 s. */
+  function ubicacion(listo) {
+    let hecho = false, mejor = null, fallos = 0;
+    const fin = x => { if (!hecho) { hecho = true; listo(x); } };
+    if (!navigator.geolocation) { fin({sinGeo: 'sin'}); return; }
+    const BUENA = 100;
+    setTimeout(() => { if (mejor) fin(mejor); }, 3000);
+    setTimeout(() => fin(mejor || {sinGeo: 'sin'}), 7000);
+    const pedir = precisa => {
+      try {
+        navigator.geolocation.getCurrentPosition(
+          p => {
+            const x = {lat: p.coords.latitude, lon: p.coords.longitude, prec: p.coords.accuracy};
+            if (!mejor || x.prec < mejor.prec) mejor = x;
+            if (precisa || x.prec <= BUENA) fin(mejor);
+          },
+          e => {
+            if (e && e.code === 1) fin({sinGeo: 'denegada'});
+            else if (++fallos === 2) fin(mejor || {sinGeo: 'sin'});
+          },
+          {enableHighAccuracy: precisa, timeout: 6500, maximumAge: 30000});
+      } catch (e) { if (++fallos === 2) fin(mejor || {sinGeo: 'sin'}); }
+    };
+    pedir(true);
+    pedir(false);
+  }
+  /** Que el panel de inicio de la empresa se ponga al día, DESPUÉS de enseñar la respuesta: nadie lo espera. */
+  function alDia() { try { google.script.run.withFailureHandler(() => {}).alDiaPanel(CLAVE); } catch (e) { /* da igual */ } }
+
+  // ─── avisos de olvido ───
+  let tipoOlvido = '';
+  function pintarAvisos(d) {
+    const caja = $('avisos');
+    caja.textContent = '';
+    for (const a of d.avisos || []) {
+      const div = document.createElement('div');
+      const est = a.estado.split(':')[0];
+      div.className = est;
+      div.textContent = (est === 'pendiente' ? '⏳ Aviso pendiente de la empresa: '
+                       : est === 'aprobado' ? '✅ Aviso aprobado: ' : '✖ Aviso rechazado: ') + a.texto +
+                        (est === 'rechazado' && a.estado.includes(':') ? ' (' + a.estado.slice(a.estado.indexOf(':') + 2) + ')' : '');
+      caja.appendChild(div);
+    }
+    $('abrirOlvido').hidden = !d.avisosActivos || !$('olvido').hidden;
+  }
+  function elegirTipo(t) {
+    tipoOlvido = t;
+    document.querySelectorAll('.tipos button').forEach(b => { b.classList.toggle('elegido', b.dataset.tipo === t); b.setAttribute('aria-pressed', b.dataset.tipo === t); });
+  }
+  function abrirOlvido() {
+    const d = datos;
+    $('olvidoDia').min = d.desdeAviso; $('olvidoDia').max = d.hoy;
+    // si hay una entrada sin salida, lo más probable es que falte esa salida
+    if (d.olvido) { elegirTipo('salida'); $('olvidoDia').value = d.desdeDia; } else { elegirTipo(''); $('olvidoDia').value = d.hoy; }
+    $('olvidoHora').value = ''; $('olvidoMotivo').value = '';
+    $('olvido').hidden = false; $('abrirOlvido').hidden = true;
+    $('olvido').scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+  function cerrarOlvido() { $('olvido').hidden = true; $('abrirOlvido').hidden = !(datos && datos.avisosActivos); }
+  document.querySelectorAll('.tipos button').forEach(b => { b.onclick = () => elegirTipo(b.dataset.tipo); });
+  $('abrirOlvido').onclick = abrirOlvido;
+  $('cancelarOlvido').onclick = cerrarOlvido;
+  $('olvido').onsubmit = ev => {
+    ev.preventDefault();
+    if (!tipoOlvido) { mensaje('Elige si olvidaste la entrada o la salida.', 'error'); return; }
+    if (!$('olvidoDia').value || !$('olvidoHora').value) { mensaje('Pon el día y la hora.', 'error'); return; }
+    $('enviarOlvido').disabled = true;
+    mensaje('Enviando…', 'espera');
+    google.script.run
+      .withSuccessHandler(r => {
+        $('enviarOlvido').disabled = false;
+        if (!r.ok) { mensaje(r.texto, 'error'); return; }
+        cerrarOlvido();
+        if (r.datos) pintar(r.datos);
+        mensaje(r.texto);
+        alDia();
+      })
+      .withFailureHandler(() => {
+        $('enviarOlvido').disabled = false;
+        mensaje('❌ No se ha podido enviar. Comprueba la conexión y vuelve a intentarlo.', 'error');
+      })
+      .avisarOlvido(CLAVE, tipoOlvido, $('olvidoDia').value, $('olvidoHora').value, $('olvidoMotivo').value);
+  };
+
+  function activos(si) { document.querySelectorAll('.fichar').forEach(b => { b.disabled = !si; }); }
+
+  function fichar(tipo) {
+    activos(false);
+    const extra = {};
+    if (datos && datos.geo) {
+      mensaje('Buscando tu ubicación…', 'espera');
+      ubicacion(u => enviarFichaje(tipo, Object.assign(extra, u)));
+    } else enviarFichaje(tipo, extra);
+  }
+
+  function enviarFichaje(tipo, extra) {
+    mensaje('Registrando…', 'espera');
+    // Google a veces se queda minutos con una petición. A los 20 s se avisa; a los 40 s se reenvía la MISMA pulsación
+    // (el servidor la reconoce por su identificador y no la apunta dos veces). Vale la primera respuesta que llegue.
+    // Si falla (p. ej. muchos fichando a la vez), se vuelve a intentar dos veces antes de enseñar el error.
+    extra.pulsacion = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    let hecho = false, enCamino = 0, reenvio = 0, reintentos = datos && datos.reintento ? [4000, 12000] : [];
+    const lento = setTimeout(() => mensaje('Registrando… está tardando más de lo normal. Deja esta página abierta.', 'espera'), 20000);
+    const fin = () => { hecho = true; clearTimeout(lento); clearTimeout(reenvio); };
+    const enviar = () => {
+      enCamino++;
+      google.script.run
+        .withSuccessHandler(r => {
+          if (hecho) return;
+          fin();
+          if (!r.ok) { activos(true); mensaje(r.texto, 'error'); return; }
+          pintar(r.datos);
+          mensaje(r.texto + (r.justificante ? '\n\n' + r.justificante : ''));
+          if (navigator.vibrate) navigator.vibrate(80);
+          alDia();
+        })
+        .withFailureHandler(() => {
+          if (hecho || --enCamino > 0) return;   // aún queda la otra por contestar
+          if (reintentos.length) {
+            clearTimeout(reenvio);
+            mensaje('Registrando… no ha entrado a la primera, se vuelve a intentar. Deja esta página abierta.', 'espera');
+            // con algo de azar, para que quienes han fallado a la vez no reintenten a la vez
+            reenvio = setTimeout(() => { if (!hecho) enviar(); }, reintentos.shift() + Math.floor(Math.random() * 4000));
+            return;
+          }
+          fin();
+          activos(true);
+          mensaje('❌ No se ha podido registrar. Comprueba la conexión y vuelve a pulsar, o avisa a la empresa.', 'error');
+        })
+        .fichar(CLAVE, tipo, extra);
+    };
+    if (datos && datos.reintento) reenvio = setTimeout(() => { if (!hecho) enviar(); }, 40000);
+    enviar();
+  }
+
+  function cargar(mes) {
+    google.script.run
+      .withSuccessHandler(pintar)
+      .withFailureHandler(() => mensaje('No se ha podido cargar. Recarga la página.', 'error'))
+      .datosPagina(CLAVE, mes || '');
+  }
+
+  $('mesActual').onclick = () => datos && cargar(datos.mesActual);
+  $('mesAnterior').onclick = () => datos && cargar(datos.mesAnterior);
+  pintar(INICIAL);  // ya viene con la página: sin segunda espera
+  // si la página se quedó abierta (desde ayer, o en otro móvil se fichó), al volver a ella se pone al día
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && datos && !document.querySelector('.fichar:disabled')) cargar(datos.mesActual);
+  });
+</script>
+</body>
+</html>
