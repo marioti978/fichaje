@@ -2,6 +2,8 @@
 
 Página de presentación: https://marioti978.github.io/fichaje/
 
+Panel de demostración (datos inventados, se abre directamente en el navegador): https://marioti978.github.io/fichaje/panel-demo/
+
 Solo contiene esta página y sus imágenes (con datos inventados). El programa no se publica.
 
 © 2026 Mario. Todos los derechos reservados. Prohibida su copia, modificación, distribución o uso sin autorización escrita del autor.
