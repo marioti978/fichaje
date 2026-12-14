@@ -65,6 +65,11 @@
   #infoUbic h2 { font-size:1.05rem; margin:0 0 6px; }
   #infoUbic p { white-space:pre-line; font-size:.9rem; margin:0 0 10px; }
   #infoUbic small { display:block; color:var(--suave); font-size:.8rem; margin-top:8px; }
+  /* información sobre tus datos (art. 13 RGPD): arriba la primera vez, hasta «Entendido»; luego, en «Tus datos» */
+  #infoDatos { background:var(--carta); border:2px solid var(--verde); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+  #infoDatos h2 { font-size:1.05rem; margin:0 0 6px; }
+  #infoDatos p { white-space:pre-line; font-size:.9rem; margin:0 0 10px; }
+  #entendidoDatos { width:100%; padding:11px; border-radius:10px; border:0; background:var(--verde); color:#fff; font-weight:700; }
   #entendido { width:100%; padding:11px; border-radius:10px; border:0; background:var(--aviso); color:#fff; font-weight:700; }
   #avisos { margin-top:14px; font-size:.92rem; }
   #avisos div { padding:8px 12px; border-radius:10px; background:var(--carta); border:1px solid var(--linea); margin-bottom:6px; }
@@ -78,6 +83,11 @@
   <h1 id="nombre">Cargando…</h1>
   <div class="empresa" id="empresa"></div>
   <div id="contenido" style="display:none">
+    <section id="infoDatos" hidden aria-labelledby="infoDatosTit">
+      <h2 id="infoDatosTit">ℹ️ Tus datos en este registro</h2>
+      <p id="infoDatosTexto"></p>
+      <button type="button" id="entendidoDatos">Entendido</button>
+    </section>
     <section id="infoUbic" hidden aria-labelledby="infoUbicTit">
       <h2 id="infoUbicTit">📍 Antes de fichar: tu ubicación</h2>
       <p id="infoUbicTexto"></p>
@@ -96,6 +106,7 @@
     <div class="total" id="total"></div>
     <div id="avisos"></div>
     <button class="enlace" id="abrirOlvido" hidden>¿Olvidaste fichar? Avisa a la empresa</button>
+    <button class="enlace" id="verDatos" type="button" hidden>Tus datos: qué se guarda y para qué</button>
     <form id="olvido" hidden>
       <h2>Avisar de un olvido</h2>
       <p>La empresa lo revisará. Cuando lo apruebe, saldrá en tus fichajes.</p>
@@ -142,7 +153,13 @@
     return {ok: true, nombre: 'Laura Martín', empresa: 'Talleres Ejemplo S.L.', mes: m, mesActual: mes(hoy), mesAnterior: mes(ant),
             dentro: !!abierta, desde: abierta ? dm(abierta) + ' ' + hm(abierta) : '', olvido: false, desdeDia: '', dias: filas,
             total: horas(total), avisosActivos: true, hoy: iso(hoy), desdeAviso: mes(ant) + '-01', pausa: false,
-            avisos: avisos.slice().reverse()};
+            avisos: avisos.slice().reverse(),
+            aviso: 'Registro de jornada obligatorio (art. 34.9 del Estatuto de los Trabajadores). Responsable: Talleres Ejemplo S.L., NIF B12345674 (empresa inventada).\n' +
+              'Se guarda: tu nombre, tu DNI/NIE, la hora de cada entrada y salida y los motivos de avisos y correcciones. No se guarda tu ubicación.\n' +
+              'Para qué: cumplir esa obligación legal (art. 6.1.c del RGPD). Lo ve tu empresa y, si lo piden, tus representantes y la Inspección de Trabajo. ' +
+              'El programa (Fichalisto) lo presta un proveedor como encargado del tratamiento; se guarda en la Unión Europea, y los avisos a la empresa con tu nombre pueden pasar por un proveedor de correo de EE. UU., con las garantías del RGPD.\n' +
+              'Se conserva al menos 4 años desde cada registro.\n' +
+              'Puedes pedir a tu empresa ver, corregir o limitar tus datos u oponerte, y reclamar ante la AEPD (aepd.es). No escribas datos de salud en los motivos.'};
   }
   const servidor = {
     datosPagina: (clave, m) => pagina(m),
@@ -175,12 +192,33 @@
 })();
 </script>
 <script>
-  const CLAVE = document.body.dataset.clave;
+  // Dos formas de abrirse: dentro de Google (los datos ya vienen en la página) o como página de la app del móvil
+  // (…/fichar.html#s=<programa>&t=<clave>): entonces habla con el programa por internet SIN cookies, así que no le afecta
+  // tener varias cuentas de Google abiertas en el móvil (con ellas Google rechaza sus llamadas y la página no abre).
+  const EN_GOOGLE = typeof google !== 'undefined' && !!google.script && !!google.script.run;
+  const HASH = new URLSearchParams(location.hash.slice(1));
+  const CLAVE = EN_GOOGLE ? document.body.dataset.clave : HASH.get('t') || '';
+  const PROGRAMA = EN_GOOGLE ? '' : HASH.get('s') || '';
   const INICIAL = window.DEMO_INICIAL;
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const nombreMes = m => MESES[+m.slice(5, 7) - 1] + ' de ' + m.slice(0, 4);
   let datos = null;
   const $ = id => document.getElementById(id);
+
+  /** Una llamada al programa: con google.script.run dentro de Google; desde la app, por doPost (sin cookies). */
+  function llamar(accion, args, bien, mal) {
+    if (EN_GOOGLE) { google.script.run.withSuccessHandler(bien).withFailureHandler(mal)[accion](...args); return; }
+    // text/plain: petición «simple», sin permisos previos. La clave va en el cuerpo, nunca en la dirección.
+    fetch('https://script.google.com/macros/s/' + PROGRAMA + '/exec', {method: 'POST', headers: {'Content-Type': 'text/plain'},
+        body: JSON.stringify({t: args[0], accion: accion, args: args.slice(1)}), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'})
+      .then(r => r.json())
+      .then(r => {
+        if (r && r.fichar && !r.error) return bien(r.r);
+        const e = new Error(r && (r.error || r.texto) || 'Sin respuesta');
+        e.anterior = !(r && r.fichar);   // el programa aún no atiende a la app: se abre su página de Google
+        mal(e);
+      }, mal);
+  }
 
   function mensaje(texto, clase) {
     $('msg').textContent = texto;
@@ -198,6 +236,23 @@
     return b;
   }
 
+  /** La información sobre sus datos: se enseña sola hasta que la persona pulsa «Entendido» (en este móvil) y siempre en «Tus datos». */
+  const LEIDO = 'fichaje-datos-leido';
+  const firma = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); };
+  function pintarDatos(d) {
+    $('verDatos').hidden = !d.aviso;
+    if (!d.aviso) { $('infoDatos').hidden = true; return; }
+    $('infoDatosTexto').textContent = d.aviso;
+    let leido = '';
+    try { leido = localStorage.getItem(LEIDO) || ''; } catch (e) { /* modo privado: se enseña siempre */ }
+    if (leido !== firma(d.aviso)) $('infoDatos').hidden = false;
+  }
+  $('entendidoDatos').onclick = () => {
+    try { if (datos && datos.aviso) localStorage.setItem(LEIDO, firma(datos.aviso)); } catch (e) { /* da igual */ }
+    $('infoDatos').hidden = true;
+  };
+  $('verDatos').onclick = () => { $('infoDatos').hidden = false; $('infoDatos').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+
   function pintar(d) {
     if (!d || !d.ok) { $('nombre').textContent = d ? d.texto : 'No se ha podido cargar. Recarga la página.'; return; }
     datos = d;
@@ -210,6 +265,7 @@
     // un solo botón: el que toca ahora (así no se puede fichar al revés por error). En pausa, ninguno.
     if (d.pausa) $('botones').replaceChildren(); else $('botones').replaceChildren(boton(d.dentro ? 'salida' : 'entrada', true));
     pintarLugares(d);
+    pintarDatos(d);
     $('mesActual').className = d.mes === d.mesActual ? 'activo' : '';
     $('mesAnterior').className = d.mes === d.mesAnterior ? 'activo' : '';
     const tabla = $('tabla');
@@ -235,10 +291,9 @@
   }
   $('entendido').onclick = () => {
     $('entendido').disabled = true;
-    google.script.run
-      .withSuccessHandler(r => { $('entendido').disabled = false; if (r && r.ok) { $('infoUbic').hidden = true; if (datos) delete datos.infoUbicacion; alDia(); } })
-      .withFailureHandler(() => { $('entendido').disabled = false; mensaje('❌ No se ha podido guardar. Vuelve a pulsar «Entendido».', 'error'); })
-      .leidoUbicacion(CLAVE);
+    llamar('leidoUbicacion', [CLAVE],
+      r => { $('entendido').disabled = false; if (r && r.ok) { $('infoUbic').hidden = true; if (datos) delete datos.infoUbicacion; alDia(); } },
+      () => { $('entendido').disabled = false; mensaje('❌ No se ha podido guardar. Vuelve a pulsar «Entendido».', 'error'); });
   };
   /** Posición del móvil en este instante (una sola lectura, al pulsar; nunca seguimiento). Siempre contesta, también
    *  sin permiso o sin señal. Para no esperar al GPS se piden a la vez la posición precisa y la rápida (wifi y antenas):
@@ -270,7 +325,7 @@
     pedir(false);
   }
   /** Que el panel de inicio de la empresa se ponga al día, DESPUÉS de enseñar la respuesta: nadie lo espera. */
-  function alDia() { try { google.script.run.withFailureHandler(() => {}).alDiaPanel(CLAVE); } catch (e) { /* da igual */ } }
+  function alDia() { try { llamar('alDiaPanel', [CLAVE], () => {}, () => {}); } catch (e) { /* da igual */ } }
 
   // ─── avisos de olvido ───
   let tipoOlvido = '';
@@ -311,20 +366,19 @@
     if (!$('olvidoDia').value || !$('olvidoHora').value) { mensaje('Pon el día y la hora.', 'error'); return; }
     $('enviarOlvido').disabled = true;
     mensaje('Enviando…', 'espera');
-    google.script.run
-      .withSuccessHandler(r => {
+    llamar('avisarOlvido', [CLAVE, tipoOlvido, $('olvidoDia').value, $('olvidoHora').value, $('olvidoMotivo').value],
+      r => {
         $('enviarOlvido').disabled = false;
         if (!r.ok) { mensaje(r.texto, 'error'); return; }
         cerrarOlvido();
         if (r.datos) pintar(r.datos);
         mensaje(r.texto);
         alDia();
-      })
-      .withFailureHandler(() => {
+      },
+      () => {
         $('enviarOlvido').disabled = false;
         mensaje('❌ No se ha podido enviar. Comprueba la conexión y vuelve a intentarlo.', 'error');
-      })
-      .avisarOlvido(CLAVE, tipoOlvido, $('olvidoDia').value, $('olvidoHora').value, $('olvidoMotivo').value);
+      });
   };
 
   function activos(si) { document.querySelectorAll('.fichar').forEach(b => { b.disabled = !si; }); }
@@ -349,8 +403,8 @@
     const fin = () => { hecho = true; clearTimeout(lento); clearTimeout(reenvio); };
     const enviar = () => {
       enCamino++;
-      google.script.run
-        .withSuccessHandler(r => {
+      llamar('fichar', [CLAVE, tipo, extra],
+        r => {
           if (hecho) return;
           fin();
           if (!r.ok) { activos(true); mensaje(r.texto, 'error'); return; }
@@ -358,8 +412,8 @@
           mensaje(r.texto + (r.justificante ? '\n\n' + r.justificante : ''));
           if (navigator.vibrate) navigator.vibrate(80);
           alDia();
-        })
-        .withFailureHandler(() => {
+        },
+        () => {
           if (hecho || --enCamino > 0) return;   // aún queda la otra por contestar
           if (reintentos.length) {
             clearTimeout(reenvio);
@@ -371,23 +425,34 @@
           fin();
           activos(true);
           mensaje('❌ No se ha podido registrar. Comprueba la conexión y vuelve a pulsar, o avisa a la empresa.', 'error');
-        })
-        .fichar(CLAVE, tipo, extra);
+        });
     };
     if (datos && datos.reintento) reenvio = setTimeout(() => { if (!hecho) enviar(); }, 40000);
     enviar();
   }
 
   function cargar(mes) {
-    google.script.run
-      .withSuccessHandler(pintar)
-      .withFailureHandler(() => mensaje('No se ha podido cargar. Recarga la página.', 'error'))
-      .datosPagina(CLAVE, mes || '');
+    llamar('datosPagina', [CLAVE, mes || ''], pintar, () => mensaje('No se ha podido cargar. Recarga la página.', 'error'));
+  }
+
+  /** Abierta desde la app: los datos se piden al abrir (con un reintento, porque Google a veces tarda en despertar). */
+  function primeraCarga(intento) {
+    if (!/^AKfyc[\w-]{20,200}$/.test(PROGRAMA) || !/^t[0-9a-f]{32}$/.test(CLAVE)) {
+      return pintar({ok: false, texto: 'Enlace incompleto. Abre el enlace personal que te ha enviado la empresa.'});
+    }
+    llamar('datosPagina', [CLAVE, ''], pintar, e => {
+      // programa anterior a esta forma de abrirse: su página de Google, como antes
+      if (e && e.anterior && e.message !== 'Sin respuesta') return location.replace('https://script.google.com/macros/s/' + PROGRAMA + '/exec?t=' + CLAVE);
+      if (!intento) return setTimeout(() => primeraCarga(1), 2000);
+      $('nombre').textContent = navigator.onLine === false ? 'Sin conexión. Conéctate a internet (datos o wifi) para fichar.'
+        : 'No se ha podido cargar. Comprueba la conexión y vuelve a abrir la app.';
+    });
   }
 
   $('mesActual').onclick = () => datos && cargar(datos.mesActual);
   $('mesAnterior').onclick = () => datos && cargar(datos.mesAnterior);
-  pintar(INICIAL);  // ya viene con la página: sin segunda espera
+  if (EN_GOOGLE) pintar(INICIAL);  // ya viene con la página: sin segunda espera
+  else primeraCarga(0);
   // si la página se quedó abierta (desde ayer, o en otro móvil se fichó), al volver a ella se pone al día
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && datos && !document.querySelector('.fichar:disabled')) cargar(datos.mesActual);
