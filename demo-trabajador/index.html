@@ -39,6 +39,9 @@
   .meses button { flex:1; padding:9px; border-radius:10px; border:1px solid var(--linea);
                   background:var(--carta); color:var(--texto); font-size:.95rem; }
   .meses button.activo { border-color:var(--texto); font-weight:700; }
+  .meses2 { display:flex; gap:8px; margin:0 0 8px; align-items:center; }
+  .meses2 input { flex:1; padding:8px; border-radius:10px; border:1px solid var(--linea); background:var(--carta); color:var(--texto); font:inherit; }
+  .meses2 button { padding:9px 12px; border-radius:10px; border:1px solid var(--linea); background:var(--carta); color:var(--texto); font:inherit; }
   table { width:100%; border-collapse:collapse; background:var(--carta); border-radius:12px; overflow:hidden; }
   td { padding:8px 12px; border-bottom:1px solid var(--linea); font-variant-numeric:tabular-nums; font-size:.95rem; }
   td.aviso { color:var(--aviso); }
@@ -103,6 +106,10 @@
       <button id="mesAnterior">Mes anterior</button>
     </div>
     <table id="tabla" aria-label="Tus fichajes del mes"></table>
+    <div class="meses2" id="masMeses" hidden>
+      <input type="month" id="otroMes" aria-label="Ver otro mes">
+      <button type="button" id="descargar">Descargar (CSV)</button>
+    </div>
     <div class="total" id="total"></div>
     <div id="avisos"></div>
     <button class="enlace" id="abrirOlvido" hidden>¿Olvidaste fichar? Avisa a la empresa</button>
@@ -250,6 +257,8 @@
   $('entendidoDatos').onclick = () => {
     try { if (datos && datos.aviso) localStorage.setItem(LEIDO, firma(datos.aviso)); } catch (e) { /* da igual */ }
     $('infoDatos').hidden = true;
+    // constancia para la empresa (en su «Actividad»); si falla, no molesta: se apunta la próxima vez que pulse
+    try { llamar('leidoDatos', [CLAVE], () => {}, () => { try { localStorage.removeItem(LEIDO); } catch (e) { /* nada */ } }); } catch (e) { /* nada */ }
   };
   $('verDatos').onclick = () => { $('infoDatos').hidden = false; $('infoDatos').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 
@@ -268,6 +277,12 @@
     pintarDatos(d);
     $('mesActual').className = d.mes === d.mesActual ? 'activo' : '';
     $('mesAnterior').className = d.mes === d.mesAnterior ? 'activo' : '';
+    // ver meses antiguos y descargar: donde el programa guarda todo a mano (edición web) o desde la app (no dentro de Google,
+    // que no deja descargar desde su página)
+    $('masMeses').hidden = !(d.historico || !EN_GOOGLE);
+    $('otroMes').hidden = !d.historico;
+    $('otroMes').max = d.mesActual;
+    $('otroMes').value = d.mes;
     const tabla = $('tabla');
     tabla.textContent = '';
     for (const x of d.dias.slice().reverse()) {  // lo más reciente arriba
@@ -449,6 +464,20 @@
     });
   }
 
+  /** Tus fichajes del mes que se ve, en un archivo para guardar o enseñar (se hace en el móvil, sin pedir nada al servidor). */
+  function descargarMes() {
+    if (!datos) return;
+    const celda = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const filas = [['Trabajador', 'Empresa', 'Día', 'Tramos']].concat(datos.dias.map(x => [datos.nombre, datos.empresa, x.fecha + '/' + datos.mes.slice(0, 4), x.tramos]));
+    filas.push(['', '', 'Total ' + nombreMes(datos.mes), datos.total + ' h']);
+    const csv = '\ufeff' + filas.map(f => f.map(celda).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+    a.download = 'fichajes-' + datos.mes + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $('descargar').onclick = descargarMes;
+  $('otroMes').onchange = () => { if (/^\d{4}-\d{2}$/.test($('otroMes').value)) cargar($('otroMes').value); };
   $('mesActual').onclick = () => datos && cargar(datos.mesActual);
   $('mesAnterior').onclick = () => datos && cargar(datos.mesAnterior);
   if (EN_GOOGLE) pintar(INICIAL);  // ya viene con la página: sin segunda espera

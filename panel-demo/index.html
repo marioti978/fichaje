@@ -670,7 +670,20 @@
       const r = E.regDatos && E.regDatos.mes === E.regMes && E.regDatos.id === E.regTrab ? E.regDatos : await api('registro', {mes: E.regMes, id: E.regTrab || ''});
       if (yo !== cargaId) return;
       r.id = E.regTrab; E.regDatos = r;
-      $('vista').innerHTML = cab() + '<p class="suave" id="cuenta"></p><div class="tabla" id="tablaReg"></div>';
+      // informe para la Inspección o la representación de los trabajadores: toda la plantilla, por fechas y sin DNI
+      const informe = D.informe ? '<div class="herramientas" style="margin-top:18px"><b>Para la Inspección o los representantes:</b> ' +
+        'jornadas de toda la plantilla, sin DNI. Del <input type="date" id="infDesde" aria-label="Desde"> al <input type="date" id="infHasta" aria-label="Hasta">' +
+        '<button type="button" class="b" id="csvInforme">Descargar</button></div>' : '';
+      $('vista').innerHTML = cab() + '<p class="suave" id="cuenta"></p><div class="tabla" id="tablaReg"></div>' + informe;
+      if (D.informe) {
+        $('infDesde').value = E.regMes + '-01'; $('infHasta').value = D.hoy;
+        $('csvInforme').onclick = async () => {
+          const b = $('csvInforme'); b.disabled = true;
+          try { const x = await api('informe', {desde: $('infDesde').value, hasta: $('infHasta').value}); descargar(x.nombre, x.filas); }
+          catch (er) { b.insertAdjacentHTML('afterend', error(er)); }
+          b.disabled = false;
+        };
+      }
       const filtrar = () => {
         const q = E.regTexto.toLowerCase(), l = r.filas.filter(f => !q || [f.nombre, f.motivo, f.autor, f.origen, f.tipo, f.lugar, f.cuando].join(' ').toLowerCase().includes(q));
         $('cuenta').textContent = l.length + ' de ' + r.total + ' apuntes' + (r.truncado ? ' (se enseñan los ' + r.filas.length + ' más recientes; filtra por trabajador para ver el resto)' : '') +
@@ -701,7 +714,7 @@
       h += pend.map(a => '<div class="caja" data-aviso="' + esc(a.clave) + '"><div class="aviso-t">' + esc(a.nombre) + ' (n.º ' + esc(a.trabajador) + '): ' + (a.tipo === 'entrada' ? 'entrada' : 'salida') + ' del ' + esc(a.cuando) + '</div>' +
         '<div class="suave">Pedido el ' + esc(a.pedido) + (a.enGestor ? ' · ahora lo tiene tu gestor (puedes resolverlo tú igualmente)' : '') + '</div>' +
         '<p>«' + esc(a.motivo) + '»</p><div class="suave">Ese día tiene apuntado: ' + (a.dia.length ? a.dia.map(f => esc(f.hora) + ' ' + esc(f.tipo) + (f.anulado ? ' (anulado)' : '')).join(' · ') : 'nada') + '</div>' +
-        '<div class="acciones"><button type="button" class="b ok" data-res="aprobar">Aprobar</button><input type="text" placeholder="Motivo (si lo rechazas, lo verá el trabajador)" maxlength="200" aria-label="Motivo"><button type="button" class="b mal" data-res="rechazar">Rechazar</button></div>' +
+        '<div class="acciones"><button type="button" class="b ok" data-res="aprobar">Aprobar</button><input type="text" placeholder="Motivo (si lo rechazas, lo verá el trabajador); sin datos de salud" maxlength="200" aria-label="Motivo"><button type="button" class="b mal" data-res="rechazar">Rechazar</button></div>' +
         '<div class="resultado"></div></div>').join('');
       h += '<h2>Resueltos en el último mes</h2>';
       h += hechos.length ? '<div class="tabla"><table><thead><tr><th>N.º</th><th>Trabajador</th><th>Qué</th><th>Resultado</th><th>Resuelto</th></tr></thead><tbody>' + hechos.map(a =>
@@ -795,7 +808,7 @@
       if (!D.consulta) h += '<div class="caja"><h2 style="margin-top:0">Añadir un fichaje olvidado o corregido</h2><div class="fila-form">' +
         '<div><label>Qué</label><div class="tipos"><button type="button" data-tipo="entrada" aria-pressed="' + (E.cTipo === 'entrada') + '">Entrada</button><button type="button" data-tipo="salida" aria-pressed="' + (E.cTipo === 'salida') + '">Salida</button></div></div>' +
         '<div><label for="cHora">Hora</label><input type="time" id="cHora"></div>' +
-        '<div style="flex:1;min-width:220px"><label for="cMotivo">Motivo (obligatorio)</label><input type="text" id="cMotivo" maxlength="200" placeholder="p. ej. Olvidó fichar la salida"></div>' +
+        '<div style="flex:1;min-width:220px"><label for="cMotivo">Motivo (obligatorio)</label><input type="text" id="cMotivo" maxlength="200" placeholder="p. ej. Olvidó fichar la salida"><span class="suave" style="font-size:.8rem">No escribas datos de salud ni otros datos sensibles.</span></div>' +
         '<div><button type="button" class="b ok" id="anadir">Añadir</button></div></div><div id="resCorr"></div></div>';
       $('dia').innerHTML = h;
     } catch (e) { if (yo === cargaId) $('dia').innerHTML = error(e); }
