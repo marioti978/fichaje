@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<!-- © 2026 Mario. Todos los derechos reservados. Prohibida su copia, modificación, distribución o uso sin autorización escrita del autor. -->
+<!-- © 2026 Mario Servando. Todos los derechos reservados. Prohibida su copia, modificación, distribución o uso sin autorización escrita del autor. -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fichar desde el móvil: registro de jornada para pymes | Fichalisto</title>
-<meta name="description" content="Fichar desde el móvil sin instalar apps: registro de jornada para pequeñas empresas (art. 34.9 ET). Panel web con las horas de cada persona. Prueba las demostraciones sin registrarte.">
-<meta name="author" content="Mario">
+<title>Registro de jornada desde el móvil: demostración | Fichalisto</title>
+<meta name="description" content="Fichar desde el móvil sin pasar por las tiendas de aplicaciones: registro de jornada para pequeñas empresas (art. 34.9 ET). Panel web con las horas de cada persona. Prueba las demostraciones sin registrarte.">
+<meta name="author" content="Mario Servando">
 <link rel="canonical" href="https://marioti978.github.io/fichaje/">
 <link rel="icon" href="favicon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Fichalisto · Registro de jornada para pymes">
-<meta property="og:description" content="Un botón para fichar, la hora la pone el servidor y los retoques del registro se detectan. Informes mensuales y exportación para la Inspección de Trabajo.">
+<meta property="og:title" content="Registro de jornada desde el móvil: demostración">
+<meta property="og:description" content="Un botón para fichar, la hora la pone el servidor y los retoques del registro se detectan. Pruébalo con datos inventados.">
 <meta property="og:url" content="https://marioti978.github.io/fichaje/">
 <meta property="og:image" content="https://marioti978.github.io/fichaje/img/movil-dentro.png">
 <meta name="theme-color" content="#16324f">
@@ -20,7 +20,7 @@
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Fichalisto",
  "applicationCategory":"BusinessApplication","operatingSystem":"iOS, Android, navegador web","inLanguage":"es",
  "description":"Registro de jornada desde el móvil para pequeñas empresas, según el artículo 34.9 del Estatuto de los Trabajadores.",
- "author":{"@type":"Person","name":"Mario"},"url":"https://marioti978.github.io/fichaje/"}
+ "author":{"@type":"Person","name":"Mario Servando","url":"https://www.linkedin.com/in/mario-servando/"},"url":"https://marioti978.github.io/fichaje/"}
 </script>
 <style>
   :root { --tinta:#14202e; --suave:#556170; --linea:#e2e6eb; --fondo:#f6f7f9; --carta:#fff;
@@ -36,7 +36,7 @@
   header.barra .ancho { display:flex; align-items:center; gap:12px; height:60px; }
   header.barra img { width:30px; height:30px; border-radius:8px; }
   header.barra b { font-size:1.02rem; }
-  header.barra nav { margin-left:auto; display:flex; gap:22px; font-size:.95rem; }
+  header.barra nav { margin-left:auto; display:flex; align-items:center; gap:22px; font-size:.95rem; }
   header.barra nav a { color:var(--suave); text-decoration:none; }
   header.barra nav a:hover { color:var(--tinta); }
   header.barra nav a.boton { color:#fff; }
@@ -117,12 +117,14 @@
   .contacto p { color:#cfdbe8; max-width:36em; margin:0 auto 26px; }
   footer { padding:28px 0; font-size:.85rem; color:var(--suave); text-align:center; }
 
+  @media (max-width:1023px) { header.barra b span { display:none; } header.barra nav a { white-space:nowrap; } }
   @media (max-width:860px) {
     .portada .ancho, .ley { grid-template-columns:1fr; }
     .moviles { height:430px; max-width:420px; margin:0 auto; width:100%; }
     .movil { width:200px; }
     .pasos, .funcs, .trio, .demos { grid-template-columns:1fr; }
-    header.barra nav a:not(.boton) { display:none; }
+    header.barra nav a:not(.boton), header.barra b span { display:none; }
+    header.barra .boton { white-space:nowrap; }
     section { padding:52px 0; }
   }
 </style>
@@ -132,14 +134,14 @@
 <header class="barra">
   <div class="ancho">
     <img src="img/icono.png" alt="">
-    <b>Fichalisto · Registro de jornada</b>
+    <b>Fichalisto<span> · Registro de jornada</span></b>
     <nav>
       <a href="#como">Cómo funciona</a>
       <a href="#probar">Probar</a>
       <a href="#incluye">Qué incluye</a>
       <a href="#preguntas">Preguntas</a>
       <a href="registro-de-jornada/">Guías</a>
-      <a class="boton" href="#contacto">Contactar</a>
+      <a class="boton" href="#quien">Quién lo hace</a>
     </nav>
   </div>
 </header>
@@ -148,10 +150,10 @@
 <section class="portada">
   <div class="ancho">
     <div>
-      <span class="etiqueta">Para pequeñas empresas</span>
+      <span class="etiqueta">Proyecto personal</span>
       <h1>El registro de jornada, desde el móvil y con un solo botón</h1>
       <p class="intro">Cada trabajador ficha la entrada y la salida desde su iPhone o Android. La empresa lo ve
-        todo en un panel web, con las horas de cada persona y descarga para Excel lista para la Inspección de Trabajo.</p>
+        todo en un panel web, con las horas de cada persona, y lo descarga para Excel si lo pide la Inspección de Trabajo.</p>
       <div class="acciones">
         <a class="boton" href="#probar">Pruébalo sin registrarte</a>
       </div>
@@ -166,7 +168,7 @@
 <section id="como">
   <div class="ancho">
     <h2>Cómo funciona</h2>
-    <p class="sub">Sin tiendas de aplicaciones, sin contraseñas para el trabajador y sin nada que instalar en la empresa.</p>
+    <p class="sub">Sin tiendas de aplicaciones y sin contraseñas para el trabajador.</p>
     <div class="pasos">
       <div class="paso">
         <h3>El trabajador recibe su enlace</h3>
@@ -187,7 +189,7 @@
 <section id="probar" class="gris">
   <div class="ancho">
     <h2>Pruébalo tú mismo</h2>
-    <p class="sub">Dos demostraciones con una empresa inventada. No hace falta registrarse y no se guarda nada: al recargar, todo vuelve a empezar.</p>
+    <p class="sub">Dos demostraciones con una empresa inventada. No hace falta registrarse y no se envía nada: al recargar, los fichajes vuelven a empezar.</p>
     <div class="demos">
       <div class="demo">
         <h3>📱 Como trabajador</h3>
@@ -197,9 +199,9 @@
       </div>
       <div class="demo">
         <h3>🖥️ Como empresa</h3>
-        <p>El panel con 10 trabajadores y un mes completo: quién está dentro, horas por persona, registro con filtros, avisos de olvido y la comprobación de que nadie ha tocado los datos.</p>
+        <p>El panel con 10 trabajadores y un mes completo: quién está dentro, horas por persona, registro con filtros, fichajes por revisar y la comprobación de que nadie ha tocado los datos.</p>
         <a class="boton" href="panel-demo/">Abrir el panel</a>
-        <p class="nota-d">Puedes probarlo todo, incluso corregir un fichaje: al recargar, vuelve a empezar.</p>
+        <p class="nota-d">Puedes corregir o anular un fichaje: al recargar, vuelve a empezar. Las altas, las bajas y los enlaces nuevos aquí no funcionan.</p>
       </div>
     </div>
   </div>
@@ -208,7 +210,7 @@
 <section id="incluye">
   <div class="ancho">
     <h2>Qué incluye</h2>
-    <p class="sub">Lo que pide la ley, sin complicaciones para el trabajador ni para la empresa.</p>
+    <p class="sub">Lo necesario para registrar la jornada, sin complicaciones para el trabajador ni para la empresa.</p>
     <div class="funcs">
       <div class="func"><div class="ic">📱</div><h3>App en iPhone y Android</h3>
         <p>Se instala desde el enlace en unos segundos, con su icono. Sin App Store ni Google Play.</p></div>
@@ -219,9 +221,9 @@
       <div class="func"><div class="ic">📄</div><h3>Horas y exportación</h3>
         <p>Horas por trabajador, por semana y por mes, para descargar en Excel o imprimir, también para la Inspección.</p></div>
       <div class="func"><div class="ic">👤</div><h3>Datos mínimos</h3>
-        <p>Nombre, DNI/NIE (o pasaporte) y la hora de cada entrada y salida. Sin fotos y sin ubicación.</p></div>
+        <p>Nombre, DNI/NIE (o pasaporte), la hora de cada entrada y salida y el motivo de los avisos y correcciones. Sin fotos. La ubicación viene apagada.</p></div>
       <div class="func"><div class="ic">🏢</div><h3>Los datos son de la empresa</h3>
-        <p>El registro se guarda en la Unión Europea, con copia de seguridad cifrada cada noche; los avisos por correo usan un proveedor de EE. UU. con las garantías del RGPD. La empresa puede descargar una copia completa cuando quiera.</p></div>
+        <p>El registro se guarda en una hoja de cálculo, en la cuenta de Google de la propia empresa, que puede descargar una copia cuando quiera.</p></div>
     </div>
   </div>
 </section>
@@ -230,7 +232,7 @@
   <div class="ancho">
     <h2>Pensado para el artículo 34.9 del Estatuto de los Trabajadores</h2>
     <p class="sub" style="margin-bottom:18px">Desde 2019 todas las empresas deben registrar cada día la hora de inicio y de fin de la jornada de cada trabajador y conservarlo cuatro años, a disposición de los trabajadores y de la Inspección.</p>
-    <p style="margin:0 0 16px">Más detalle en la guía <a href="registro-de-jornada/">registro de jornada obligatorio: qué exige la ley</a> y en <a href="fichar-desde-el-movil/">cómo fichar desde el móvil sin instalar apps</a>.</p>
+    <p style="margin:0 0 16px">Más detalle en la guía <a href="registro-de-jornada/">registro de jornada obligatorio: qué exige la ley</a> y en <a href="fichar-desde-el-movil/">cómo fichar desde el móvil sin pasar por las tiendas de apps</a>.</p>
     <p class="nota">Esta página explica cómo está diseñado el programa. No es asesoramiento legal: cada empresa debe
       revisar con su gestoría o asesor laboral cómo encaja en su caso (convenio, turnos, teletrabajo…).</p>
   </div>
@@ -246,22 +248,19 @@
     <details><summary>¿Cómo consulta la empresa los fichajes?</summary>
       <p>En su panel web, que se abre en el ordenador o en el móvil, con las horas de cada persona, el registro completo, los avisos de olvido y las correcciones. Todo se puede descargar para Excel. <a href="panel-demo/">Pruébalo con datos de ejemplo.</a></p></details>
     <details><summary>¿Se guarda la ubicación del trabajador?</summary>
-      <p>No. Solo se guarda la hora de cada entrada y salida, junto al nombre y el DNI/NIE de la persona.</p></details>
+      <p>De entrada, no. La empresa puede activarla si antes informa a su plantilla. Entonces se guarda dónde está el móvil solo en el momento de fichar, nunca durante la jornada. Quien no la dé ficha igual.</p></details>
     <details><summary>¿Dónde están los datos?</summary>
-      <p>El registro se guarda en la Unión Europea, separado por empresa y con una copia de seguridad cifrada cada noche. Los avisos por correo se envían con un proveedor de EE. UU., con las garantías del RGPD. La empresa es la dueña de sus datos: puede consultarlos en el panel y descargar una copia completa cuando quiera.</p></details>
+      <p>En una hoja de cálculo, en la cuenta de Google de la propia empresa. Es la dueña de sus datos: los consulta en el panel y puede descargar una copia cuando quiera.</p></details>
     <details><summary>¿Qué pasa si un trabajador pierde el móvil o comparte su enlace?</summary>
       <p>Desde el panel se le genera un enlace nuevo en un momento. El anterior deja de funcionar y su historial se mantiene.</p></details>
-    <details><summary>¿Cuánto se tarda en ponerlo en marcha?</summary>
-      <p>La empresa se da de alta, añade a sus trabajadores en el panel y les envía los enlaces por WhatsApp. Lo normal es dejarlo funcionando en el mismo día.</p></details>
   </div>
 </section>
 
-<section id="contacto" class="contacto">
+<section id="quien" class="contacto">
   <div class="ancho">
-    <h2>¿Lo quieres en tu empresa?</h2>
-    <p>Escríbeme y lo vemos juntos, sin compromiso.</p>
-    <a class="boton" href="https://github.com/marioti978/fichaje/issues/new" target="_blank" rel="noopener">Escribirme por GitHub</a>
-    <p style="margin:18px auto 0;font-size:.9rem">O por correo: hola@fichalisto.example (dirección de ejemplo, provisional). Por GitHub el mensaje es público: no pongas datos personales.</p>
+    <h2>Quién lo hace</h2>
+    <p>Soy Mario Servando. Esto es un proyecto personal: decido qué hace el programa, lo pruebo y dirijo a los agentes de inteligencia artificial que escriben el código. No está a la venta.</p>
+    <a class="boton" href="https://www.linkedin.com/in/mario-servando/" target="_blank" rel="noopener me">Mi perfil de LinkedIn</a>
   </div>
 </section>
 </main>
@@ -269,9 +268,8 @@
 <footer>
   <div class="ancho">
     Guías: <a href="fichar-desde-el-movil/">cómo fichar desde el móvil</a> · <a href="registro-de-jornada/">registro de jornada obligatorio</a><br>
-    Fichalisto está en pruebas y todavía no se comercializa: esta página es una presentación del producto.<br>
-    © 2026 Mario. Todos los derechos reservados. El programa y esta página no se pueden copiar, modificar,
-    distribuir ni usar sin autorización escrita del autor. Las demostraciones usan una empresa y unos datos inventados.
+    Proyecto personal, no está a la venta. Las demostraciones usan una empresa y unos datos inventados. Esta página no usa cookies ni pide datos.<br>
+    © 2026 Mario Servando. El programa y esta página no se pueden copiar, modificar, distribuir ni usar sin permiso por escrito.
   </div>
 </footer>
 </body>
