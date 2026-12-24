@@ -522,7 +522,7 @@
   $('pestanas').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) ir(b.getAttribute('data-v')); });
   $('recargar').addEventListener('click', () => { refrescar(); });
 
-  function ir(v) { if (v === 'plantilla') { PL = null; plEdita = 0; } vista = v; pestanas(); pintar(); window.scrollTo(0, 0); }   // la plantilla, siempre recién leída
+  function ir(v) { cargaId++; if (v === 'plantilla') { PL = null; plEdita = 0; } vista = v; pestanas(); pintar(); window.scrollTo(0, 0); }   // la plantilla, siempre recién leída
   function pintar() {
     const f = {hoy: vHoy, trab: vTrab, horas: vHoras, reg: vReg, avisos: vAvisos, corregir: vCorregir, enlaces: vEnlaces, ajustes: vAjustes, integ: vInteg, plantilla: vPlantilla}[vista];
     f();
